@@ -1,0 +1,147 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: posrecon
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: posrecon-secrets
+  namespace: posrecon
+type: Opaque
+stringData:
+  DATABASE_URL: "postgresql+asyncpg://posrecon:CHANGE_ME@posrecon-postgres:5432/posrecon_db"
+  REDIS_URL: "redis://posrecon-redis:6379"
+  RABBITMQ_URL: "amqp://posrecon:CHANGE_ME@posrecon-rabbitmq:5672/"
+  MINIO_ENDPOINT: "posrecon-minio:9000"
+  MINIO_ACCESS_KEY: "CHANGE_ME"
+  MINIO_SECRET_KEY: "CHANGE_ME"
+  SECRET_KEY: "CHANGE_ME_64_CHARS"
+  ANTHROPIC_API_KEY: "CHANGE_ME"
+  MPESA_CONSUMER_KEY: "CHANGE_ME"
+  MPESA_CONSUMER_SECRET: "CHANGE_ME"
+  MPESA_SHORTCODE: "CHANGE_ME"
+  MPESA_PASSKEY: "CHANGE_ME"
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: posrecon-config
+  namespace: posrecon
+data:
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "info"
+  MINIO_BUCKET: "posrecon-clips"
+  NVR_TYPE: "rtsp"
+  ALLOWED_ORIGINS: '["*"]'
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: posrecon-api
+  namespace: posrecon
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: posrecon-api
+  template:
+    metadata:
+      labels:
+        app: posrecon-api
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8003"
+    spec:
+      containers:
+        - name: posrecon-api
+          image: your-registry/posrecon-api:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8003
+          envFrom:
+            - configMapRef:
+                name: posrecon-config
+            - secretRef:
+                name: posrecon-secrets
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+          livenessProbe:
+            httpGet:
+              path: /v1/health
+              port: 8003
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /v1/health
+              port: 8003
+            initialDelaySeconds: 10
+            periodSeconds: 5
+
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: posrecon-api-hpa
+  namespace: posrecon
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: posrecon-api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: posrecon-api-svc
+  namespace: posrecon
+spec:
+  selector:
+    app: posrecon-api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8003
+  type: ClusterIP
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: posrecon-ingress
+  namespace: posrecon
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  rules:
+    - host: posrecon.yourdomain.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: posrecon-api-svc
+                port:
+                  number: 80

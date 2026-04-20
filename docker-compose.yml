@@ -1,0 +1,155 @@
+services:
+
+  posrecon-postgres:
+    image: timescale/timescaledb:latest-pg16
+    container_name: posrecon-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: posrecon_db
+      POSTGRES_USER: posrecon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5435:5432"
+    volumes:
+      - posrecon_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U posrecon -d posrecon_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  posrecon-redis:
+    image: redis:7-alpine
+    container_name: posrecon-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6382:6379"
+    volumes:
+      - posrecon_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  posrecon-rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: posrecon-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: posrecon
+      RABBITMQ_DEFAULT_PASS: posrecon_secret
+    ports:
+      - "5676:5672"
+      - "15676:15672"
+    volumes:
+      - posrecon_rabbit_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  posrecon-minio:
+    image: minio/minio:latest
+    container_name: posrecon-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - posrecon_minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  posrecon-api:
+    build:
+      context: ./posrecon-api
+      dockerfile: Dockerfile
+    container_name: posrecon-api
+    restart: unless-stopped
+    ports:
+      - "8003:8003"
+    environment:
+      ENVIRONMENT: development
+      LOG_LEVEL: ${LOG_LEVEL}
+      DATABASE_URL: postgresql+asyncpg://posrecon:${POSTGRES_PASSWORD}@posrecon-postgres:5432/posrecon_db
+      REDIS_URL: redis://posrecon-redis:6379
+      RABBITMQ_URL: amqp://posrecon:posrecon_secret@posrecon-rabbitmq:5672/
+      MINIO_ENDPOINT: posrecon-minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET: posrecon-clips
+      MINIO_SECURE: "false"
+      SECRET_KEY: ${SECRET_KEY}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      MPESA_CONSUMER_KEY: ${MPESA_CONSUMER_KEY}
+      MPESA_CONSUMER_SECRET: ${MPESA_CONSUMER_SECRET}
+      MPESA_SHORTCODE: ${MPESA_SHORTCODE}
+      MPESA_PASSKEY: ${MPESA_PASSKEY}
+      MPESA_BASE_URL: ${MPESA_BASE_URL}
+      NVR_TYPE: ${NVR_TYPE}
+      NVR_HOST: ${NVR_HOST}
+      NVR_USERNAME: ${NVR_USERNAME}
+      NVR_PASSWORD: ${NVR_PASSWORD}
+      NVR_PORT: ${NVR_PORT}
+      CLIP_DURATION_SECONDS: ${CLIP_DURATION_SECONDS}
+      BREAK_ESCALATION_AGE_HOURS: ${BREAK_ESCALATION_AGE_HOURS}
+      CASH_TOLERANCE_KES: ${CASH_TOLERANCE_KES}
+      AUTO_MATCH_CONFIDENCE: ${AUTO_MATCH_CONFIDENCE}
+      ALLOWED_ORIGINS: '["*"]'
+    depends_on:
+      posrecon-postgres:
+        condition: service_healthy
+      posrecon-redis:
+        condition: service_healthy
+    volumes:
+      - ./posrecon-api/src:/app/src
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/v1/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  posrecon-prometheus:
+    image: prom/prometheus:latest
+    container_name: posrecon-prometheus
+    restart: unless-stopped
+    ports:
+      - "9093:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - posrecon_prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=30d"
+
+  posrecon-grafana:
+    image: grafana/grafana:latest
+    container_name: posrecon-grafana
+    restart: unless-stopped
+    ports:
+      - "3003:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: posrecon_admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - posrecon_grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+
+volumes:
+  posrecon_pgdata:
+  posrecon_redis_data:
+  posrecon_rabbit_data:
+  posrecon_minio_data:
+  posrecon_prometheus_data:
+  posrecon_grafana_data:

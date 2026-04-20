@@ -1,0 +1,92 @@
+databases:
+  - name: posrecon-postgres
+    databaseName: posrecon_db
+    user: posrecon
+    plan: free
+    region: oregon
+
+services:
+  - type: redis
+    name: posrecon-redis
+    plan: free
+    region: oregon
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
+
+  - type: web
+    name: posrecon-api
+    region: oregon
+    plan: starter
+    runtime: docker
+    dockerfilePath: ./posrecon-api/Dockerfile
+    dockerContext: ./posrecon-api
+    autoDeploy: true
+    branch: main
+    healthCheckPath: /v1/health
+
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: APP_VERSION
+        value: 1.0.0
+      - key: LOG_LEVEL
+        value: info
+      - key: DATABASE_URL
+        fromDatabase:
+          name: posrecon-postgres
+          property: connectionString
+      - key: DATABASE_POOL_SIZE
+        value: 5
+      - key: DATABASE_MAX_OVERFLOW
+        value: 10
+      - key: REDIS_URL
+        fromService:
+          name: posrecon-redis
+          type: redis
+          property: connectionString
+      - key: RABBITMQ_URL
+        value: amqp://guest:guest@localhost:5672/
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: 480
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: NVR_TYPE
+        value: simulated
+      - key: NVR_HOST
+        value: localhost
+      - key: NVR_USERNAME
+        value: admin
+      - key: NVR_PASSWORD
+        value: admin
+      - key: MINIO_ENDPOINT
+        value: ""
+      - key: MINIO_ACCESS_KEY
+        value: ""
+      - key: MINIO_SECRET_KEY
+        value: ""
+      - key: MINIO_BUCKET
+        value: posrecon-clips
+      - key: MINIO_SECURE
+        value: "true"
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: MPESA_CONSUMER_KEY
+        sync: false
+      - key: MPESA_CONSUMER_SECRET
+        sync: false
+      - key: MPESA_SHORTCODE
+        value: "174379"
+      - key: MPESA_PASSKEY
+        sync: false
+      - key: MPESA_BASE_URL
+        value: https://sandbox.safaricom.co.ke
+      - key: CLIP_DURATION_SECONDS
+        value: 90
+      - key: CASH_TOLERANCE_KES
+        value: "50.0"
+      - key: BREAK_ESCALATION_AGE_HOURS
+        value: 24
