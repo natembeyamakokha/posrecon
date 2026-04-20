@@ -1,0 +1,5 @@
+[
+  {"terminal_ref": "TRM-01", "cashier_ref": "CSH-001", "opening_float": 5000},
+  {"terminal_ref": "TRM-02", "cashier_ref": "CSH-002", "opening_float": 3000},
+  {"terminal_ref": "TRM-03", "cashier_ref": "CSH-003", "opening_float": 8000}
+]

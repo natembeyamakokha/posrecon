@@ -1,0 +1,12 @@
+{
+  "create_key": {
+    "_endpoint": "POST /v1/auth/keys",
+    "name": "pos-terminal-key",
+    "rate_limit": 100000
+  },
+  "create_readonly_key": {
+    "_endpoint": "POST /v1/auth/keys",
+    "name": "dashboard-readonly",
+    "rate_limit": 10000
+  }
+}

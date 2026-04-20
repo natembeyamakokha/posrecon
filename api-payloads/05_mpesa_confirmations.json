@@ -1,0 +1,32 @@
+[
+  {
+    "_comment": "Confirms clean-mpesa-001",
+    "payment_method": "mpesa",
+    "external_ref": "QHK11111AA",
+    "amount": 550.00,
+    "currency": "KES",
+    "status": "success",
+    "terminal_id": "TRM-01",
+    "timestamp": "2026-04-20T07:15:08"
+  },
+  {
+    "_comment": "Standalone M-Pesa confirmation — no matching POS record (creates mpesa_success_pos_failure break)",
+    "payment_method": "mpesa",
+    "external_ref": "QHK99999ZZ",
+    "amount": 1200.00,
+    "currency": "KES",
+    "status": "success",
+    "terminal_id": "TRM-02",
+    "timestamp": "2026-04-20T09:30:00"
+  },
+  {
+    "_comment": "Failed M-Pesa — status failed",
+    "payment_method": "mpesa",
+    "external_ref": "QHK77777FF",
+    "amount": 800.00,
+    "currency": "KES",
+    "status": "failed",
+    "terminal_id": "TRM-01",
+    "timestamp": "2026-04-20T10:00:00"
+  }
+]

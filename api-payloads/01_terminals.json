@@ -1,0 +1,7 @@
+[
+  {"terminal_ref": "TRM-01", "name": "Till 1 - Main Branch",    "location": "Ground Floor", "camera_id": "CAM-01-TILL",    "camera_type": "rtsp"},
+  {"terminal_ref": "TRM-02", "name": "Till 2 - Main Branch",    "location": "Ground Floor", "camera_id": "CAM-02-TILL",    "camera_type": "rtsp"},
+  {"terminal_ref": "TRM-03", "name": "Teller 1 - Banking Hall", "location": "1st Floor",    "camera_id": "CAM-03-BANKING", "camera_type": "rtsp"},
+  {"terminal_ref": "TRM-04", "name": "ATM Lobby Till",          "location": "ATM Lobby",    "camera_id": "CAM-04-ATM",     "camera_type": "rtsp"},
+  {"terminal_ref": "TRM-05", "name": "VIP Counter",             "location": "2nd Floor",    "camera_id": "CAM-05-VIP",     "camera_type": "rtsp"}
+]

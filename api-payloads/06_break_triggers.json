@@ -1,0 +1,77 @@
+[
+  {
+    "_comment": "BREAK: item_void_after_payment — voided after M-Pesa paid",
+    "event_type": "sale_complete",
+    "terminal_id": "TRM-01", "cashier_id": "CSH-001",
+    "timestamp": "2026-04-20T09:00:00",
+    "items": [{"sku": "PHONE-SAMSUNG", "qty": 1, "unit_price": 35000.0, "total": 35000.0}],
+    "receipt_total": 35000.00,
+    "payment_method": "mpesa",
+    "mpesa_ref": "QHK55555VV",
+    "currency": "KES",
+    "is_void": true,
+    "void_reason": "customer changed mind",
+    "idempotency_key": "break-void-001"
+  },
+  {
+    "_comment": "BREAK: receipt_total_mismatch — items sum 500 but receipt says 750",
+    "event_type": "sale_complete",
+    "terminal_id": "TRM-02", "cashier_id": "CSH-002",
+    "timestamp": "2026-04-20T09:10:00",
+    "items": [
+      {"sku": "UNGA-2KG", "qty": 1, "unit_price": 195.0, "total": 195.0},
+      {"sku": "MILK-1L",  "qty": 1, "unit_price": 120.0, "total": 120.0},
+      {"sku": "BREAD",    "qty": 1, "unit_price": 65.0,  "total": 65.0},
+      {"sku": "EGGS-6",   "qty": 1, "unit_price": 120.0, "total": 120.0}
+    ],
+    "receipt_total": 750.00,
+    "payment_method": "cash",
+    "currency": "KES",
+    "idempotency_key": "break-mismatch-001"
+  },
+  {
+    "_comment": "BREAK: mpesa_success_pos_failure — M-Pesa ref not in payment events",
+    "event_type": "sale_complete",
+    "terminal_id": "TRM-01", "cashier_id": "CSH-001",
+    "timestamp": "2026-04-20T09:20:00",
+    "items": [{"sku": "LAPTOP-HP", "qty": 1, "unit_price": 85000.0, "total": 85000.0}],
+    "receipt_total": 85000.00,
+    "payment_method": "mpesa",
+    "mpesa_ref": "QHK_MISSING_REF",
+    "currency": "KES",
+    "idempotency_key": "break-mpesa-missing-001"
+  },
+  {
+    "_comment": "BREAK: cash_drawer_no_sale — drawer opened with no receipt",
+    "event_type": "drawer_open",
+    "terminal_id": "TRM-03", "cashier_id": "CSH-003",
+    "timestamp": "2026-04-20T09:30:00",
+    "receipt_total": 0,
+    "payment_method": "cash",
+    "currency": "KES",
+    "idempotency_key": "break-drawer-001"
+  },
+  {
+    "_comment": "BREAK: tender_amount_mismatch — M-Pesa confirmed 1000 but POS says 1500",
+    "event_type": "sale_complete",
+    "terminal_id": "TRM-02", "cashier_id": "CSH-002",
+    "timestamp": "2026-04-20T09:45:00",
+    "items": [{"sku": "SOFA-SET", "qty": 1, "unit_price": 1500.0, "total": 1500.0}],
+    "receipt_total": 1500.00,
+    "payment_method": "mpesa",
+    "mpesa_ref": "QHK_MISMATCH_AMT",
+    "currency": "KES",
+    "idempotency_key": "break-tender-001"
+  },
+  {
+    "_comment": "Matching M-Pesa confirmation for tender mismatch (confirms 1000 not 1500)",
+    "_endpoint": "POST /v1/webhooks/payment-event",
+    "payment_method": "mpesa",
+    "external_ref": "QHK_MISMATCH_AMT",
+    "amount": 1000.00,
+    "currency": "KES",
+    "status": "success",
+    "terminal_id": "TRM-02",
+    "timestamp": "2026-04-20T09:45:06"
+  }
+]

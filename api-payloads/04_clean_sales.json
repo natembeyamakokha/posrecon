@@ -1,0 +1,60 @@
+[
+  {
+    "_comment": "Cash sale — clean match",
+    "event_type": "sale_complete",
+    "terminal_id": "TRM-01", "cashier_id": "CSH-001",
+    "timestamp": "2026-04-20T07:05:00",
+    "items": [
+      {"sku": "UNGA-2KG",    "qty": 2, "unit_price": 195.0, "total": 390.0},
+      {"sku": "SUGAR-1KG",   "qty": 1, "unit_price": 165.0, "total": 165.0},
+      {"sku": "MILK-500ML",  "qty": 3, "unit_price": 65.0,  "total": 195.0}
+    ],
+    "receipt_total": 750.00,
+    "payment_method": "cash",
+    "currency": "KES",
+    "idempotency_key": "clean-cash-001"
+  },
+  {
+    "_comment": "M-Pesa sale — clean match",
+    "event_type": "sale_complete",
+    "terminal_id": "TRM-01", "cashier_id": "CSH-001",
+    "timestamp": "2026-04-20T07:15:00",
+    "items": [
+      {"sku": "BREAD-400G",  "qty": 2, "unit_price": 65.0,  "total": 130.0},
+      {"sku": "EGGS-30PCS",  "qty": 1, "unit_price": 420.0, "total": 420.0}
+    ],
+    "receipt_total": 550.00,
+    "payment_method": "mpesa",
+    "mpesa_ref": "QHK11111AA",
+    "currency": "KES",
+    "idempotency_key": "clean-mpesa-001"
+  },
+  {
+    "_comment": "Card sale — clean match",
+    "event_type": "sale_complete",
+    "terminal_id": "TRM-02", "cashier_id": "CSH-002",
+    "timestamp": "2026-04-20T07:20:00",
+    "items": [
+      {"sku": "RICE-5KG",    "qty": 2, "unit_price": 650.0, "total": 1300.0},
+      {"sku": "OIL-2L",      "qty": 1, "unit_price": 480.0, "total": 480.0}
+    ],
+    "receipt_total": 1780.00,
+    "payment_method": "card",
+    "currency": "KES",
+    "idempotency_key": "clean-card-001"
+  },
+  {
+    "_comment": "Large cash sale",
+    "event_type": "sale_complete",
+    "terminal_id": "TRM-03", "cashier_id": "CSH-003",
+    "timestamp": "2026-04-20T08:00:00",
+    "items": [
+      {"sku": "TV-43IN",     "qty": 1, "unit_price": 45000.0, "total": 45000.0},
+      {"sku": "HDMI-CABLE",  "qty": 2, "unit_price": 350.0,   "total": 700.0}
+    ],
+    "receipt_total": 45700.00,
+    "payment_method": "cash",
+    "currency": "KES",
+    "idempotency_key": "clean-large-001"
+  }
+]

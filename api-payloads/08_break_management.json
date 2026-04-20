@@ -1,0 +1,27 @@
+{
+  "assign_for_review": {
+    "_endpoint": "PATCH /v1/breaks/{break_id}",
+    "status": "in_review",
+    "assigned_to": "Jane Wanjiru"
+  },
+  "resolve": {
+    "_endpoint": "PATCH /v1/breaks/{break_id}",
+    "status": "resolved",
+    "resolution_notes": "Verified with cashier — M-Pesa system delay, funds received"
+  },
+  "waive": {
+    "_endpoint": "PATCH /v1/breaks/{break_id}",
+    "status": "waived",
+    "resolution_notes": "Amount within tolerance — KES 45 counting variance"
+  },
+  "add_comment": {
+    "_endpoint": "POST /v1/breaks/{break_id}/comments",
+    "author": "Peter Otieno",
+    "comment": "CCTV reviewed — cashier opened drawer for change, not fraud"
+  },
+  "add_escalation_comment": {
+    "_endpoint": "POST /v1/breaks/{break_id}/comments",
+    "author": "Mary Akinyi",
+    "comment": "Escalating to Branch Manager — KES 85,000 unconfirmed M-Pesa transaction requires sign-off"
+  }
+}

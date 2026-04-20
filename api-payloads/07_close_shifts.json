@@ -1,0 +1,14 @@
+[
+  {
+    "_comment": "Close with correct float — GREEN result expected",
+    "closing_float": 5750
+  },
+  {
+    "_comment": "Close with short float — shift_cash_shortage break expected",
+    "closing_float": 4200
+  },
+  {
+    "_comment": "Close with excess float — shift_cash_excess break expected",
+    "closing_float": 7500
+  }
+]

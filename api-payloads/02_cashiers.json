@@ -1,0 +1,7 @@
+[
+  {"cashier_ref": "CSH-001", "full_name": "Jane Wanjiru",   "employee_id": "EQ001"},
+  {"cashier_ref": "CSH-002", "full_name": "Peter Otieno",   "employee_id": "EQ002"},
+  {"cashier_ref": "CSH-003", "full_name": "Mary Akinyi",    "employee_id": "EQ003"},
+  {"cashier_ref": "CSH-004", "full_name": "David Kamau",    "employee_id": "EQ004"},
+  {"cashier_ref": "CSH-005", "full_name": "Grace Njeri",    "employee_id": "EQ005"}
+]
